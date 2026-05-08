@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>냉장고를 부탁해 🧊</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --blue-dark:  #0c4a6e;
+      --blue:       #0369a1;
+      --blue-mid:   #0284c7;
+      --blue-light: #38bdf8;
+      --cyan:       #0891b2;
+      --orange:     #f97316;
+      --orange-dk:  #ea580c;
+      --green:      #059669;
+      --green-dk:   #047857;
+      --bg:         #f0f9ff;
+      --card:       #ffffff;
+      --text:       #1e293b;
+      --muted:      #64748b;
+      --border:     #bae6fd;
+      --yellow-bg:  #fef3c7;
+      --yellow-bd:  #f59e0b;
+      --yellow-tx:  #78350f;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, var(--blue-dark) 0%, var(--blue) 55%, var(--cyan) 100%);
+      color: #fff;
+      padding: 2.5rem 1rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    header::before {
+      content: '';
+      position: absolute;
+      inset: -50%;
+      background: radial-gradient(circle at 60% 40%, rgba(255,255,255,.07) 0%, transparent 55%);
+      animation: hglow 5s ease-in-out infinite alternate;
+    }
+    @keyframes hglow { to { transform: translate(8%, 6%); } }
+
+    .header-icon { font-size: 3.8rem; animation: float 3.5s ease-in-out infinite; display: block; }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-9px); } }
+
+    header h1 {
+      font-size: clamp(2rem, 5vw, 2.8rem);
+      font-weight: 900;
+      letter-spacing: -1px;
+      text-shadow: 2px 3px 8px rgba(0,0,0,.25);
+      margin-top: .4rem;
+    }
+    header p { margin-top: .4rem; opacity: .85; font-size: .95rem; font-weight: 300; }
+
+    /* ── Container ──────────────────────────────────────────── */
+    .container { max-width: 860px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+    /* ── Tabs ───────────────────────────────────────────────── */
+    .tabs {
+      display: flex;
+      background: #fff;
+      border-radius: 14px;
+      padding: 6px;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(0,0,0,.08);
+      margin-bottom: 1.5rem;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: .75rem 1rem;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .25s;
+      color: var(--muted);
+      background: transparent;
+    }
+    .tab-btn.active { background: var(--blue); color: #fff; box-shadow: 0 3px 10px rgba(3,105,161,.4); }
+    .tab-btn:hover:not(.active) { background: #f1f5f9; color: var(--text); }
+
+    /* ── Tab content ────────────────────────────────────────── */
+    .tab-content { display: none; }
+    .tab-content.active { display: block; animation: fadeUp .3s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+
+    /* ── Upload area ────────────────────────────────────────── */
+    .upload-area {
+      border: 3px dashed var(--border);
+      border-radius: 18px;
+      padding: 3rem 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s;
+      background: #fff;
+    }
+    .upload-area:hover, .upload-area.dragover {
+      border-color: var(--blue-mid);
+      background: #e0f2fe;
+      transform: scale(1.01);
+    }
+    .upload-icon { font-size: 4rem; display: block; margin-bottom: .75rem; }
+    .upload-area h3 { font-size: 1.2rem; font-weight: 700; color: var(--blue); margin-bottom: .4rem; }
+    .upload-area p { color: var(--muted); font-size: .88rem; line-height: 1.6; }
+    #fileInput { display: none; }
+
+    /* ── Preview ────────────────────────────────────────────── */
+    .preview-wrap {
+      position: relative;
+      margin-top: 1.25rem;
+      text-align: center;
+    }
+    .preview-wrap img {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 14px;
+      box-shadow: 0 8px 24px rgba(0,0,0,.15);
+      object-fit: contain;
+    }
+    .remove-btn {
+      position: absolute;
+      top: -10px; right: -10px;
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 50%;
+      width: 30px; height: 30px;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: 0 2px 8px rgba(0,0,0,.2);
+    }
+
+    /* ── Analyze btn ────────────────────────────────────────── */
+    .analyze-btn {
+      width: 100%;
+      margin-top: 1rem;
+      padding: .85rem;
+      background: var(--green);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .25s;
+      box-shadow: 0 4px 14px rgba(5,150,105,.3);
+    }
+    .analyze-btn:hover:not(:disabled) { background: var(--green-dk); transform: translateY(-2px); }
+    .analyze-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ── Detected ingredients ───────────────────────────────── */
+    .detected-box {
+      margin-top: 1.25rem;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+    .detected-box h4 { font-size: .9rem; color: var(--green); margin-bottom: .75rem; font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+
+    /* ── Ingredient chip ────────────────────────────────────── */
+    .chip {
+      padding: .38rem .9rem;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      font-family: inherit;
+      font-size: .85rem;
+      cursor: pointer;
+      transition: all .18s;
+      background: #fff;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .chip:hover { border-color: var(--blue-light); color: var(--blue); background: #f0f9ff; }
+    .chip.selected { background: var(--blue); border-color: var(--blue); color: #fff; transform: scale(1.05); }
+
+    /* ── Ingredient section (manual) ────────────────────────── */
+    .ing-section {
+      background: #fff;
+      border-radius: 16px;
+      padding: 1.25rem 1.5rem;
+      box-shadow: 0 2px 10px rgba(0,0,0,.06);
+      margin-bottom: .9rem;
+    }
+    .cat-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: .75rem;
+      display: flex; align-items: center; gap: .4rem;
+    }
+
+    /* ── Selected banner ────────────────────────────────────── */
+    .selected-banner {
+      background: linear-gradient(135deg, var(--blue), var(--cyan));
+      color: #fff;
+      padding: .9rem 1.25rem;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 4px 14px rgba(3,105,161,.3);
+    }
+    .selected-banner span { font-size: .88rem; font-weight: 500; line-height: 1.5; }
+    .clear-btn {
+      background: rgba(255,255,255,.2);
+      border: 1px solid rgba(255,255,255,.4);
+      color: #fff;
+      padding: .3rem .8rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: .8rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background .2s;
+    }
+    .clear-btn:hover { background: rgba(255,255,255,.3); }
+
+    /* ── Action btn ─────────────────────────────────────────── */
+    .action-btn {
+      width: 100%;
+      padding: 1rem 2rem;
+      background: linear-gradient(135deg, var(--orange), var(--orange-dk));
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all .3s;
+      margin-top: 1.25rem;
+      box-shadow: 0 5px 18px rgba(249,115,22,.4);
+      letter-spacing: -.3px;
+    }
+    .action-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(249,115,22,.5); }
+    .action-btn:active { transform: translateY(0); }
+    .action-btn:disabled { opacity: .55; cursor: not-allowed; }
+
+    /* ── Loading ────────────────────────────────────────────── */
+    .loading { display: none; text-align: center; padding: 3rem 1rem; }
+    .loading.show { display: block; }
+    .spinner {
+      width: 56px; height: 56px;
+      border: 5px solid #e0f2fe;
+      border-top-color: var(--blue);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 1.5rem;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading h3 { font-size: 1.2rem; color: var(--blue); margin-bottom: .4rem; }
+    .loading p { color: var(--muted); font-size: .9rem; }
+
+    /* ── Recipe section ─────────────────────────────────────── */
+    .recipes-section { margin-top: 2.5rem; }
+    .recipes-header { text-align: center; margin-bottom: 1.75rem; }
+    .recipes-header h2 { font-size: clamp(1.5rem, 4vw, 2rem); font-weight: 900; color: var(--blue); }
+    .recipes-header p { color: var(--muted); margin-top: .3rem; }
+
+    .recipes-grid { display: grid; gap: 1.75rem; }
+
+    /* ── Recipe card ────────────────────────────────────────── */
+    .recipe-card {
+      background: #fff;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 8px 28px rgba(0,0,0,.1);
+      opacity: 0;
+      transform: translateY(24px);
+      animation: slideUp .55s ease forwards;
+    }
+    .recipe-card:nth-child(1) { animation-delay: .1s; }
+    .recipe-card:nth-child(2) { animation-delay: .22s; }
+    .recipe-card:nth-child(3) { animation-delay: .34s; }
+    @keyframes slideUp { to { opacity:1; transform:none; } }
+
+    .card-head {
+      background: linear-gradient(140deg, var(--blue-dark) 0%, var(--blue-mid) 60%, var(--cyan) 100%);
+      color: #fff;
+      padding: 1.6rem 1.75rem;
+    }
+    .r-emoji { font-size: 3rem; display: block; margin-bottom: .5rem; }
+    .r-name { font-size: 1.6rem; font-weight: 900; letter-spacing: -.5px; }
+    .r-desc { margin-top: .35rem; font-size: .88rem; opacity: .85; line-height: 1.55; }
+    .badges { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: 1rem; }
+    .badge {
+      background: rgba(255,255,255,.18);
+      border: 1px solid rgba(255,255,255,.35);
+      color: #fff;
+      padding: .28rem .85rem;
+      border-radius: 20px;
+      font-size: .78rem;
+      font-weight: 600;
+    }
+
+    .card-body { padding: 1.5rem 1.75rem; }
+
+    .sec-title {
+      font-size: .95rem;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: .75rem;
+      padding-bottom: .5rem;
+      border-bottom: 2px solid #e0f2fe;
+      display: flex; align-items: center; gap: .4rem;
+    }
+
+    .ing-tags { display: flex; flex-wrap: wrap; gap: .45rem; margin-bottom: 1.5rem; }
+    .ing-tag {
+      background: #f0f9ff;
+      border: 1px solid var(--border);
+      color: var(--blue);
+      padding: .3rem .75rem;
+      border-radius: 20px;
+      font-size: .82rem;
+    }
+
+    .steps { list-style: none; margin-bottom: 1.5rem; }
+    .steps li {
+      display: flex;
+      gap: .75rem;
+      padding: .75rem 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: .88rem;
+      line-height: 1.65;
+    }
+    .steps li:last-child { border-bottom: none; }
+    .step-num {
+      background: var(--blue);
+      color: #fff;
+      width: 26px; height: 26px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: .72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .tip-box {
+      background: var(--yellow-bg);
+      border-left: 4px solid var(--yellow-bd);
+      border-radius: 0 10px 10px 0;
+      padding: .9rem 1rem;
+      font-size: .85rem;
+      line-height: 1.65;
+      color: var(--yellow-tx);
+    }
+    .tip-box strong { display: block; margin-bottom: .2rem; color: #92400e; }
+
+    /* ── Error / info box ───────────────────────────────────── */
+    .err-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      padding: .9rem 1.25rem;
+      border-radius: 12px;
+      font-size: .88rem;
+      margin-top: 1rem;
+    }
+    .info-box {
+      background: #f0f9ff;
+      border: 1px solid var(--border);
+      color: var(--blue);
+      padding: .9rem 1.25rem;
+      border-radius: 12px;
+      font-size: .88rem;
+      margin-top: .75rem;
+    }
+
+    /* ── Footer ─────────────────────────────────────────────── */
+    footer { text-align: center; padding: 2rem 1rem; color: var(--muted); font-size: .82rem; }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-icon">🧊</span>
+  <h1>냉장고를 부탁해</h1>
+  <p>냉장고 속 재료로 오늘의 특별한 요리를 만들어보세요 ✨</p>
+</header>
+
+<div class="container">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('photo', this)">
+      📸 사진으로 재료 인식
+    </button>
+    <button class="tab-btn" onclick="switchTab('manual', this)">
+      ✋ 재료 직접 선택
+    </button>
+  </div>
+
+  <!-- ── Photo Tab ──────────────────────────────────── -->
+  <div class="tab-content active" id="tab-photo">
+
+    <div class="upload-area" id="uploadArea"
+         onclick="document.getElementById('fileInput').click()"
+         ondrop="handleDrop(event)"
+         ondragover="handleDragOver(event)"
+         ondragleave="handleDragLeave(event)">
+      <span class="upload-icon">🖼️</span>
+      <h3>냉장고 사진을 올려주세요</h3>
+      <p>클릭하거나 사진을 드래그해서 업로드하세요<br>
+         <small style="color:#94a3b8">지원 형식: JPG · PNG · WEBP · GIF</small>
+      </p>
+      <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)" />
+    </div>
+
+    <div class="preview-wrap" id="previewWrap" style="display:none">
+      <img id="previewImg" src="" alt="미리보기" />
+      <button class="remove-btn" onclick="removeImage()" title="제거">✕</button>
+    </div>
+
+    <button class="analyze-btn" id="analyzeBtn" onclick="analyzeImage()" disabled>
+      🔍 재료 자동 인식하기
+    </button>
+
+    <div class="detected-box" id="detectedBox" style="display:none">
+      <h4>✅ 인식된 재료 (클릭해서 선택/해제)</h4>
+      <div class="chip-row" id="detectedChips"></div>
+    </div>
+
+  </div>
+
+  <!-- ── Manual Tab ─────────────────────────────────── -->
+  <div class="tab-content" id="tab-manual">
+    <div id="manualIngredients"></div>
+  </div>
+
+  <!-- Selected banner (shared) -->
+  <div class="selected-banner" id="selectedBanner" style="display:none">
+    <span id="selectedLabel">0개의 재료 선택됨</span>
+    <button class="clear-btn" onclick="clearAll()">전체 해제</button>
+  </div>
+
+  <!-- Main CTA -->
+  <button class="action-btn" id="getRecipesBtn" onclick="getRecipes()" disabled>
+    🍳 레시피 추천받기
+  </button>
+
+  <!-- Loading -->
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <h3>맛있는 레시피를 찾고 있어요...</h3>
+    <p>AI가 최적의 레시피를 분석 중이에요 🤖</p>
+  </div>
+
+  <!-- Recipes -->
+  <div class="recipes-section" id="recipesSection" style="display:none">
+    <div class="recipes-header">
+      <h2>🍽️ 오늘의 추천 레시피</h2>
+      <p>선택하신 재료로 만들 수 있는 요리예요!</p>
+    </div>
+    <div class="recipes-grid" id="recipesGrid"></div>
+  </div>
+
+</div>
+
+<footer>
+  🧊 냉장고를 부탁해 &nbsp;|&nbsp; AI 레시피 추천 서비스
+</footer>
+
+<script>
+/* ─── Ingredient categories ─────────────────────────────────── */
+const CATEGORIES = [
+  {
+    title: "🥬 채소류",
+    items: ["양파", "당근", "감자", "고구마", "마늘", "대파", "쪽파", "시금치",
+            "배추", "무", "오이", "애호박", "가지", "피망", "파프리카", "토마토",
+            "브로콜리", "양배추", "상추", "부추", "깻잎", "셀러리"]
+  },
+  {
+    title: "🍄 버섯 & 두부",
+    items: ["느타리버섯", "표고버섯", "팽이버섯", "두부", "순두부", "콩나물", "숙주나물"]
+  },
+  {
+    title: "🥩 육류",
+    items: ["돼지고기", "소고기", "닭고기", "삼겹살", "다진 돼지고기", "닭가슴살", "베이컨", "소시지"]
+  },
+  {
+    title: "🦐 해산물 & 수산물",
+    items: ["새우", "오징어", "조개", "멸치", "참치캔", "고등어", "게맛살", "어묵", "굴", "꽃게"]
+  },
+  {
+    title: "🥚 달걀 & 유제품",
+    items: ["계란", "우유", "치즈", "버터", "생크림", "요구르트"]
+  },
+  {
+    title: "🌾 곡류 & 면류",
+    items: ["쌀", "라면", "당면", "스파게티 면", "떡", "밀가루", "식빵"]
+  },
+  {
+    title: "🥫 양념 & 소스",
+    items: ["김치", "된장", "고추장", "간장", "참기름", "고춧가루", "굴소스", "케첩", "마요네즈", "설탕", "소금", "식용유"]
+  }
+];
+
+/* ─── State ──────────────────────────────────────────────────── */
+const selected = new Set();
+let currentTab = 'photo';
+let currentFile = null;
+
+/* ─── Init ───────────────────────────────────────────────────── */
+(function init() {
+  const wrap = document.getElementById('manualIngredients');
+  wrap.innerHTML = CATEGORIES.map(cat => `
+    <div class="ing-section">
+      <div class="cat-title">${cat.title}</div>
+      <div class="chip-row">
+        ${cat.items.map(item => `
+          <button class="chip" data-ing="${item}" onclick="toggleChip('${item}', this)">${item}</button>
+        `).join('')}
+      </div>
+    </div>
+  `).join('');
+})();
+
+/* ─── Tab ────────────────────────────────────────────────────── */
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-' + tab).classList.add('active');
+}
+
+/* ─── Chip toggle ────────────────────────────────────────────── */
+function toggleChip(ing, el) {
+  if (selected.has(ing)) {
+    selected.delete(ing);
+    el.classList.remove('selected');
+    // sync duplicates (detected + manual might show same chip)
+    document.querySelectorAll(`.chip[data-ing="${ing}"]`).forEach(c => c.classList.remove('selected'));
+  } else {
+    selected.add(ing);
+    el.classList.add('selected');
+    document.querySelectorAll(`.chip[data-ing="${ing}"]`).forEach(c => c.classList.add('selected'));
+  }
+  refreshUI();
+}
+
+function clearAll() {
+  selected.clear();
+  document.querySelectorAll('.chip.selected').forEach(c => c.classList.remove('selected'));
+  refreshUI();
+}
+
+function refreshUI() {
+  const count = selected.size;
+  const banner = document.getElementById('selectedBanner');
+  const btn    = document.getElementById('getRecipesBtn');
+
+  if (count > 0) {
+    banner.style.display = 'flex';
+    const list = Array.from(selected).join(', ');
+    document.getElementById('selectedLabel').textContent = `${count}개 선택: ${list}`;
+    btn.disabled = false;
+  } else {
+    banner.style.display = 'none';
+    btn.disabled = true;
+  }
+}
+
+/* ─── File handling ──────────────────────────────────────────── */
+function handleFileSelect(e) {
+  const f = e.target.files[0];
+  if (f) loadPreview(f);
+}
+function handleDrop(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.remove('dragover');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('image/')) loadPreview(f);
+}
+function handleDragOver(e) {
+  e.preventDefault();
+  document.getElementById('uploadArea').classList.add('dragover');
+}
+function handleDragLeave() {
+  document.getElementById('uploadArea').classList.remove('dragover');
+}
+
+function loadPreview(file) {
+  currentFile = file;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    document.getElementById('previewImg').src = ev.target.result;
+    document.getElementById('previewWrap').style.display = 'block';
+    document.getElementById('analyzeBtn').disabled = false;
+    document.getElementById('detectedBox').style.display = 'none';
+    analyzeImage();
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeImage() {
+  currentFile = null;
+  document.getElementById('previewWrap').style.display = 'none';
+  document.getElementById('previewImg').src = '';
+  document.getElementById('fileInput').value = '';
+  document.getElementById('analyzeBtn').disabled = true;
+  document.getElementById('detectedBox').style.display = 'none';
+  document.getElementById('detectedChips').innerHTML = '';
+}
+
+/* ─── Analyze image ──────────────────────────────────────────── */
+async function analyzeImage() {
+  if (!currentFile) {
+    const fileInput = document.getElementById('fileInput');
+    if (!fileInput.files[0]) return;
+    currentFile = fileInput.files[0];
+  }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.textContent = '🔄 인식 중...';
+  clearMsg();
+
+  try {
+    const form = new FormData();
+    form.append('image', currentFile);
+
+    const res  = await fetch('/analyze-image', { method: 'POST', body: form });
+    const data = await res.json();
+
+    if (data.ingredients && data.ingredients.length > 0) {
+      renderDetected(data.ingredients);
+    } else {
+      showMsg('재료를 인식하지 못했습니다. 더 선명한 냉장고 사진을 올려주세요.', 'err');
+    }
+  } catch {
+    showMsg('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'err');
+  }
+
+  btn.disabled = false;
+  btn.textContent = '🔍 재료 자동 인식하기';
+}
+
+function renderDetected(ingredients) {
+  const box   = document.getElementById('detectedBox');
+  const chips = document.getElementById('detectedChips');
+
+  chips.innerHTML = ingredients.map(ing => `
+    <button class="chip selected" data-ing="${ing}" onclick="toggleChip('${ing}', this)">${ing}</button>
+  `).join('');
+
+  ingredients.forEach(ing => selected.add(ing));
+  box.style.display = 'block';
+  refreshUI();
+}
+
+/* ─── Get recipes ────────────────────────────────────────────── */
+async function getRecipes() {
+  if (selected.size === 0) return;
+  clearMsg();
+
+  document.getElementById('loading').classList.add('show');
+  document.getElementById('recipesSection').style.display = 'none';
+  document.getElementById('getRecipesBtn').disabled = true;
+
+  try {
+    const res  = await fetch('/get-recipes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ingredients: Array.from(selected) })
+    });
+    const data = await res.json();
+
+    if (data.recipes && data.recipes.length > 0) {
+      renderRecipes(data.recipes);
+    } else {
+      showMsg(data.error || '레시피를 불러오지 못했습니다. 다시 시도해주세요.', 'err');
+    }
+  } catch {
+    showMsg('서버 오류가 발생했습니다. 잠시 후 다시 시도해주세요.', 'err');
+  }
+
+  document.getElementById('loading').classList.remove('show');
+  document.getElementById('getRecipesBtn').disabled = false;
+}
+
+function renderRecipes(recipes) {
+  const grid = document.getElementById('recipesGrid');
+
+  grid.innerHTML = recipes.map(r => `
+    <div class="recipe-card">
+      <div class="card-head">
+        <span class="r-emoji">${r.emoji || '🍽️'}</span>
+        <div class="r-name">${r.name}</div>
+        <div class="r-desc">${r.description || ''}</div>
+        <div class="badges">
+          <span class="badge">⏱️ ${r.time}분</span>
+          <span class="badge">👥 ${r.servings}인분</span>
+          <span class="badge">${diffEmoji(r.difficulty)} ${r.difficulty}</span>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="sec-title">🧂 필요한 재료</div>
+        <div class="ing-tags">
+          ${(r.all_ingredients || r.ingredients || []).map(i => `<span class="ing-tag">${i}</span>`).join('')}
+        </div>
+
+        <div class="sec-title">📋 요리 순서</div>
+        <ul class="steps">
+          ${r.steps.map((s, i) => `
+            <li>
+              <span class="step-num">${i + 1}</span>
+              <span>${s.replace(/^\d+\.\s*/, '')}</span>
+            </li>
+          `).join('')}
+        </ul>
+
+        ${r.tip ? `
+        <div class="tip-box">
+          <strong>💡 요리 팁</strong>
+          ${r.tip}
+        </div>` : ''}
+      </div>
+    </div>
+  `).join('');
+
+  const section = document.getElementById('recipesSection');
+  section.style.display = 'block';
+  setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 100);
+}
+
+function diffEmoji(d) {
+  return d === '쉬움' ? '😊' : d === '어려움' ? '💪' : '🙂';
+}
+
+/* ─── Messages ───────────────────────────────────────────────── */
+function clearMsg() {
+  document.querySelectorAll('.err-box, .info-box').forEach(el => el.remove());
+}
+function showMsg(text, type) {
+  clearMsg();
+  const div = document.createElement('div');
+  div.className = type === 'err' ? 'err-box' : 'info-box';
+  div.textContent = (type === 'err' ? '⚠️ ' : 'ℹ️ ') + text;
+  document.querySelector('.container').appendChild(div);
+  setTimeout(() => div.remove(), 6000);
+}
+</script>
+</body>
+</html>
